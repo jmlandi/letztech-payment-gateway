@@ -17,10 +17,14 @@
  *     provider: 'zoop', // optional, defaults to 'zoop'
  *     marketplaceId: 'xxxxx',
  *     publishableKey: 'pk_xxx', // safe to expose in browser code
- *     card: { ... }, // TODO (zoop): confirm exact field names against
- *                    // https://docs.zoop.co/reference/post_v1-marketplaces-marketplace-id-cards-tokens-1
- *                    // (number, holder name, exp month/year, cvv). Not
- *                    // guessed here on purpose — verify before shipping.
+ *     card: {
+ *       // Field names per https://docs.zoop.co/reference/post_v1-marketplaces-marketplace-id-cards-tokens-1
+ *       card_number: '4111111111111111',
+ *       holder_name: 'Maria da Silva',
+ *       expiration_month: '12',
+ *       expiration_year: '2030',
+ *       security_code: '123',
+ *     },
  *   });
  *   // Send only `tokenId` to your backend. Never send raw card fields there.
  */
