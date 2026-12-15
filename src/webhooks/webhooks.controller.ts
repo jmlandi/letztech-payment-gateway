@@ -1,4 +1,4 @@
-import { Body, Controller, Logger, Post, Query, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, Headers, Logger, Post, Query, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -38,8 +38,13 @@ export class WebhooksController {
   async handleZoop(
     @Body() body: Record<string, unknown>,
     @Query('token') token?: string,
+    @Headers('authorization') authorization?: string,
   ): Promise<{ ok: boolean }> {
-    if (this.zoopToken && !constantTimeCompare(token ?? '', this.zoopToken)) {
+    // Zoop echoes the "authorization" value given at webhook registration as
+    // the raw Authorization header (https://docs.zoop.co/docs/webhook-com-autorização);
+    // ?token= is accepted as a fallback for webhooks registered via the dashboard.
+    const presented = authorization?.replace(/^Bearer\s+/i, '') || token || '';
+    if (this.zoopToken && !constantTimeCompare(presented, this.zoopToken)) {
       throw new UnauthorizedException({ error: { code: 'unauthorized', message: 'Invalid webhook token' } });
     }
 
