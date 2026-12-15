@@ -39,15 +39,18 @@ function elapsedMs(startedAt: bigint | undefined): number | undefined {
 // Sandbox and production charges both go through this same host — Zoop
 // distinguishes the two by which publishable key/marketplace/cert you send,
 // not by URL. See https://docs.zoop.co/docs/fazendo-uma-chamada
-const BASE_URL = 'https://payments.zoop.ws';
+export const DEFAULT_ZOOP_BASE_URL = 'https://payments.zoop.ws';
 
 export interface ZoopAdapterOptions {
   marketplaceId: string;
   /** Publishable Key (ZPK) — goes in Authorization: Basic for mTLS-authenticated calls */
   publishableKey: string;
-  /** x-api-key issued by Zoop alongside the mTLS certificate — infra-level rate-limit identification, not a business credential */
-  xApiKey: string;
-  /** Informational only — tags log lines so sandbox and prod traffic can be told apart. Does not change which host is called; see BASE_URL. */
+  /** x-api-key issued by Zoop alongside the mTLS certificate — infra-level rate-limit identification, not a business credential.
+   * Optional: sandbox credentials may come without one, in which case the header is not sent. */
+  xApiKey?: string;
+  /** Overrides DEFAULT_ZOOP_BASE_URL (ZOOP_BASE_URL) — only needed if Zoop gives sandbox a different host. */
+  baseUrl?: string;
+  /** Informational only — tags log lines so sandbox and prod traffic can be told apart. Does not change which host is called; see DEFAULT_ZOOP_BASE_URL / baseUrl. */
   sandbox?: boolean;
   /** Path to PEM-encoded client certificate file */
   certPath?: string;
@@ -72,9 +75,9 @@ export class ZoopPaymentAdapter implements PaymentProvider {
     }
 
     this.http = axios.create({
-      baseURL: BASE_URL,
+      baseURL: opts.baseUrl || DEFAULT_ZOOP_BASE_URL,
       auth: { username: publishableKey, password: '' },
-      headers: { 'x-api-key': xApiKey },
+      headers: xApiKey ? { 'x-api-key': xApiKey } : {},
       timeout: 20_000,
       ...(httpsAgent ? { httpsAgent } : {}),
     });
