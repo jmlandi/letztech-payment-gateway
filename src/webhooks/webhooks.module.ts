@@ -6,9 +6,10 @@ import { OutboxEvent } from '../outbox/entities/outbox.entity';
 import { PaymentsModule } from '../payments/payments.module';
 import { StoresModule } from '../stores/stores.module';
 import { RiskModule } from '../risk/risk.module';
+import { ProvidersModule } from '../providers/providers.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([WebhookEndpoint, OutboxEvent]), PaymentsModule, StoresModule, RiskModule],
+  imports: [TypeOrmModule.forFeature([WebhookEndpoint, OutboxEvent]), PaymentsModule, StoresModule, RiskModule, ProvidersModule],
   controllers: [WebhooksController],
 })
 export class WebhooksModule {}

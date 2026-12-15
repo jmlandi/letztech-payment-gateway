@@ -237,6 +237,13 @@ export class PaymentsService {
     return payment;
   }
 
+  /** Unscoped lookup for provider webhooks, which carry our payment id but not
+   * our store scoping. Callers must verify the event with the provider before
+   * acting on it -- see WebhooksController. */
+  async findForWebhook(id: string): Promise<Payment | null> {
+    return this.paymentRepo.findOne({ where: { id }, relations: ['providerCharges'] });
+  }
+
   /** Used to recover from a retry landing after the idempotency record was created
    * but before its response was saved (crash/timeout mid-request) -- lets a handler
    * return the payment's current state instead of re-creating it and hitting the
