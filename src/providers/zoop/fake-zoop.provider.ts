@@ -29,6 +29,15 @@ const DECLINE_TOKENS: Record<string, DeclineReason> = {
   tok_declined_stolen_card: 'stolen_card',
 };
 
+const FAKE_TO_ZOOP_STATUS: Record<ChargeResult['status'], string> = {
+  authorized: 'pre_authorized',
+  captured: 'succeeded',
+  waiting_payment: 'pending',
+  failed: 'failed',
+  reversed: 'reversed',
+  unknown: 'unknown',
+};
+
 interface FakeCharge {
   id: string;
   amount: number;
@@ -117,7 +126,9 @@ export class FakeZoopProvider implements PaymentProvider {
 
   async getCharge(chargeId: string): Promise<ChargeResult> {
     const charge = this.get(chargeId);
-    return { providerId: charge.id, status: charge.status, raw: { fake: true, id: charge.id, status: charge.status } };
+    // raw.status uses Zoop's own vocabulary, like the real adapter's raw body,
+    // so webhook verification behaves the same against the fake provider.
+    return { providerId: charge.id, status: charge.status, raw: { fake: true, id: charge.id, status: FAKE_TO_ZOOP_STATUS[charge.status] } };
   }
 
   private register(cmd: CreateChargeCmd, status: ChargeResult['status']): FakeCharge {
