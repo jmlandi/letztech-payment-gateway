@@ -4,3 +4,8 @@ dist
 docker-compose.override.yml
 .git
 *.log
+.env.*
+!.env.example
+!.env.sandbox.example
+credentials
+credentials-sandbox
