@@ -14,7 +14,8 @@ export class ProvidersService {
     this.marketplaceAdapter = new ZoopPaymentAdapter({
       marketplaceId: config.getOrThrow('ZOOP_MARKETPLACE_ID'),
       publishableKey: config.getOrThrow('ZOOP_PUBLISHABLE_KEY'),
-      xApiKey: config.getOrThrow('ZOOP_X_API_KEY'),
+      xApiKey: config.get('ZOOP_X_API_KEY') || undefined,
+      baseUrl: config.get('ZOOP_BASE_URL') || undefined,
       sandbox: config.get('ZOOP_SANDBOX') !== 'false',
       certPath: config.get('ZOOP_CERT_PATH'),
       keyPath: config.get('ZOOP_KEY_PATH'),

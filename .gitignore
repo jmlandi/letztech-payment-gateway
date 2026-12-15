@@ -9,6 +9,10 @@ dist/
 .env.local
 .env.staging
 .env.production
+.env.sandbox
+
+# Zoop sandbox mTLS material (if Zoop issues any)
+credentials-sandbox/
 
 # Logs
 *.log

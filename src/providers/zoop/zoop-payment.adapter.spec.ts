@@ -144,3 +144,24 @@ describe('ZoopPaymentAdapter logging', () => {
     expect(lines.some((l) => l.message === 'Zoop resource not found')).toBe(true);
   });
 });
+
+describe('ZoopPaymentAdapter sandbox options', () => {
+  it('omits x-api-key when none is configured and honors a custom base URL', async () => {
+    captureLogs();
+    const adapter = new ZoopPaymentAdapter({
+      marketplaceId: 'mkt_1',
+      publishableKey: PUBLISHABLE_KEY,
+      sandbox: true,
+      baseUrl: 'https://sandbox.example.test',
+    });
+    let seen: any;
+    (adapter as any).http.defaults.adapter = async (config: any) => {
+      seen = config;
+      return { data: { id: 'sel_1', status: 'active' }, status: 200, statusText: 'OK', headers: {}, config };
+    };
+    await adapter.getSeller('sel_1');
+    expect(seen.baseURL).toBe('https://sandbox.example.test');
+    expect(seen.headers['x-api-key']).toBeUndefined();
+    jest.restoreAllMocks();
+  });
+});

@@ -42,7 +42,8 @@ const ENTITIES = [
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    // ENV_FILE picks an alternate env file, e.g. ENV_FILE=.env.sandbox for Zoop sandbox.
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: process.env.ENV_FILE || '.env' }),
     LoggerModule.forRoot(loggerParams()),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],

@@ -15,7 +15,8 @@
     "test": "jest --passWithNoTests",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "zoop:check": "ts-node src/scripts/zoop-sandbox-check.ts"
   },
   "dependencies": {
     "@nestjs/bullmq": "^10.2.1",
